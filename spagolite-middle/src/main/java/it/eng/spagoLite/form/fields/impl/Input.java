@@ -16,11 +16,14 @@ package it.eng.spagoLite.form.fields.impl;
 import it.eng.spagoCore.error.EMFError;
 import it.eng.spagoLite.form.Component;
 import it.eng.spagoLite.form.fields.SingleValueField;
+import it.eng.spagoLite.message.Message;
+import it.eng.spagoLite.message.Message.MessageLevel;
 import it.eng.spagoLite.xmlbean.form.Field.Type;
 import it.eng.spagoLite.xmlbean.form.Input.ForceCase;
 import it.eng.spagoLite.xmlbean.form.Input.ForceTrim;
 
 import java.io.File;
+import java.util.regex.Pattern;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -32,6 +35,8 @@ import org.codehaus.jettison.json.JSONObject;
 public class Input<O> extends SingleValueField<O> {
 
     private static final long serialVersionUID = 1L;
+    private static final Pattern HTML_TAG_PATTERN = Pattern
+            .compile("(?is).*</?\\s*[a-z][a-z0-9:-]*(\\s+[^<>]*)?>.*");
 
     private int maxLength;
     public ForceCase.Enum forceCase;
@@ -40,11 +45,20 @@ public class Input<O> extends SingleValueField<O> {
     private FileItem fileItem;
     private boolean groupingDecimal;
     private String tooltip;
+    private boolean allowHtml;
 
     public Input(Component parent, String name, String description, String alias, Type.Enum type,
             String format, boolean groupingDecimal, boolean required, boolean hidden,
             boolean readonly, boolean trigger, int maxLength, ForceCase.Enum forceCase,
             ForceTrim.Enum forceTrim, String regExp, String tooltip) {
+        this(parent, name, description, alias, type, format, groupingDecimal, required, hidden,
+                readonly, trigger, maxLength, forceCase, forceTrim, regExp, tooltip, false);
+    }
+
+    public Input(Component parent, String name, String description, String alias, Type.Enum type,
+            String format, boolean groupingDecimal, boolean required, boolean hidden,
+            boolean readonly, boolean trigger, int maxLength, ForceCase.Enum forceCase,
+            ForceTrim.Enum forceTrim, String regExp, String tooltip, boolean allowHtml) {
         super(parent, name, description, alias, type, format, required, hidden, readonly, trigger);
         this.groupingDecimal = groupingDecimal;
         this.maxLength = maxLength;
@@ -52,6 +66,7 @@ public class Input<O> extends SingleValueField<O> {
         this.forceTrim = forceTrim;
         this.regExp = regExp;
         this.tooltip = tooltip;
+        this.allowHtml = allowHtml;
     }
 
     @Override
@@ -195,6 +210,27 @@ public class Input<O> extends SingleValueField<O> {
 
     public void setTooltip(String tooltip) {
         this.tooltip = tooltip;
+    }
+
+    public boolean isAllowHtml() {
+        return allowHtml;
+    }
+
+    public void setAllowHtml(boolean allowHtml) {
+        this.allowHtml = allowHtml;
+    }
+
+    private boolean containsHtmlTag(String value) {
+        return value != null && HTML_TAG_PATTERN.matcher(value).matches();
+    }
+
+    @Override
+    public Message validate() {
+        if (!allowHtml && StringUtils.isNotBlank(getValue()) && containsHtmlTag(getValue())) {
+            return new Message(MessageLevel.ERR,
+                    "Campo '" + getDescription() + "' contiene tag HTML non ammessi");
+        }
+        return super.validate();
     }
 
 }

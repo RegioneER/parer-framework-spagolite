@@ -167,6 +167,7 @@
                     </simpleType>
                 </attribute>
                 <attribute name="RegExp" type="string"></attribute>
+                <attribute name="AllowHtml" type="boolean"></attribute>
                 <attribute name="GroupingDecimal" type="boolean"></attribute>
                 <attribute name="Tooltip" type="string"></attribute>
             </extension>
@@ -263,6 +264,7 @@
                 <attribute name="Rows" type="int" use="required"></attribute>
                 <attribute name="Cols" type="int" use="required"></attribute>
                 <attribute name="MaxLength" type="int" use="required"></attribute>
+                <attribute name="AllowHtml" type="boolean"></attribute>
                 <attribute name="Tooltip" type="string"></attribute>
             </extension>
         </complexContent>

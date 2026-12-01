@@ -16,26 +16,42 @@ package it.eng.spagoLite.form.fields.impl;
 import it.eng.spagoCore.error.EMFError;
 import it.eng.spagoLite.form.Component;
 import it.eng.spagoLite.form.fields.SingleValueField;
+import it.eng.spagoLite.message.Message;
+import it.eng.spagoLite.message.Message.MessageLevel;
 import it.eng.spagoLite.xmlbean.form.Field.Type.Enum;
+import java.util.regex.Pattern;
 
+import org.apache.commons.lang3.StringUtils;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
 
 public class TextArea<O> extends SingleValueField<O> {
 
+    private static final Pattern HTML_TAG_PATTERN = Pattern
+            .compile("(?is).*</?\\s*[a-z][a-z0-9:-]*(\\s+[^<>]*)?>.*");
+
     private int rows;
     private int cols;
     private int maxLength;
     private String tooltip;
+    private boolean allowHtml;
 
     public TextArea(Component parent, String name, String description, String alias, Enum type,
             String format, boolean required, boolean hidden, boolean readonly, boolean trigger,
             int rows, int cols, int maxLength, String tooltip) {
+        this(parent, name, description, alias, type, format, required, hidden, readonly, trigger,
+                rows, cols, maxLength, tooltip, false);
+    }
+
+    public TextArea(Component parent, String name, String description, String alias, Enum type,
+            String format, boolean required, boolean hidden, boolean readonly, boolean trigger,
+            int rows, int cols, int maxLength, String tooltip, boolean allowHtml) {
         super(parent, name, description, alias, type, format, required, hidden, readonly, trigger);
         this.rows = rows;
         this.cols = cols;
         this.maxLength = maxLength;
         this.tooltip = tooltip;
+        this.allowHtml = allowHtml;
     }
 
     public int getRows() {
@@ -75,6 +91,18 @@ public class TextArea<O> extends SingleValueField<O> {
         this.tooltip = tooltip;
     }
 
+    public boolean isAllowHtml() {
+        return allowHtml;
+    }
+
+    public void setAllowHtml(boolean allowHtml) {
+        this.allowHtml = allowHtml;
+    }
+
+    private boolean containsHtmlTag(String value) {
+        return value != null && HTML_TAG_PATTERN.matcher(value).matches();
+    }
+
     @Override
     public void setValue(String value) {
         if (value != null && value.length() > getMaxLength()) {
@@ -94,6 +122,15 @@ public class TextArea<O> extends SingleValueField<O> {
             throw new EMFError(EMFError.ERROR, "Eccezione nella crezione dell'oggetto JSON", e);
         }
         return json;
+    }
+
+    @Override
+    public Message validate() {
+        if (!allowHtml && StringUtils.isNotBlank(getValue()) && containsHtmlTag(getValue())) {
+            return new Message(MessageLevel.ERR,
+                    "Campo '" + getDescription() + "' contiene tag HTML non ammessi");
+        }
+        return super.validate();
     }
 
 }

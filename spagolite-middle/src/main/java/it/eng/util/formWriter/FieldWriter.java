@@ -73,13 +73,15 @@ public class FieldWriter extends ElementWriter<Field> {
             String groupingDecimal = input.isSetGroupingDecimal() ? "" + input.getGroupingDecimal()
                     : "false";
             String tooltip = input.getTooltip() != null ? "\"" + input.getTooltip() + "\"" : "null";
+            String allowHtml = input.isSetAllowHtml() ? "" + input.getAllowHtml() : "false";
 
             writer.write("      addComponent(new Input" + getDataType() + "(this, "
                     + getConstantName().toLowerCase() + ", \"" + description + "\", \"" + alias
                     + "\"," + type + ", " + format + ", " + groupingDecimal + ", "
                     + input.getRequired() + ", " + input.getHidden() + ", " + input.getReadonly()
                     + ", " + input.getTrigger() + ", " + input.getMaxLength() + ", " + forceCase
-                    + ", " + forceTrim + ", " + regExp + ", " + tooltip + "));\n");
+                    + ", " + forceTrim + ", " + regExp + ", " + tooltip + ", " + allowHtml
+                    + "));\n");
         } else if (getElement() instanceof ComboBox) {
             ComboBox comboBox = (ComboBox) getElement();
             boolean addBlank = comboBox.isSetAddBlank() ? comboBox.getAddBlank() : true;
@@ -120,12 +122,14 @@ public class FieldWriter extends ElementWriter<Field> {
                     + multiSelect.getTrigger() + ", " + multiSelect.getMaxLength() + "));\n");
         } else if (getElement() instanceof TextArea) {
             TextArea textArea = (TextArea) getElement();
+            String allowHtml = textArea.isSetAllowHtml() ? "" + textArea.getAllowHtml() : "false";
             writer.write("      addComponent(new TextArea" + getDataType() + "(this, "
                     + getConstantName().toLowerCase() + ", \"" + description + "\", \"" + alias
                     + "\"," + type + ", " + format + ", " + textArea.getRequired() + ", "
                     + textArea.getHidden() + ", " + textArea.getReadonly() + ", "
                     + textArea.getTrigger() + ", " + textArea.getRows() + ", " + textArea.getCols()
-                    + ", " + textArea.getMaxLength() + ", " + textArea.getTooltip() + "));\n");
+                    + ", " + textArea.getMaxLength() + ", " + textArea.getTooltip() + ", "
+                    + allowHtml + "));\n");
         } else if (getElement() instanceof Button) {
             Button button = (Button) getElement();
             writer.write("      addComponent(new Button(this, " + getConstantName().toLowerCase()

@@ -207,10 +207,32 @@ public abstract class QueryUtils {
     }
 
     public static String handleOrderBy(String queryStr, String sortColumnName, int sortingRule) {
+        return handleOrderBy(queryStr, sortColumnName, sortingRule, false);
+    }
+
+    /**
+     * Per le query native il nome della colonna di ordinamento e' il nome della colonna SQL (es.
+     * DT_REG_UNITA_DOC) e NON va convertito in camelCase (proprieta' JPQL), altrimenti Oracle
+     * restituisce ORA-00904.
+     */
+    public static String handleOrderBy(String queryStr, String sortColumnName, int sortingRule,
+            boolean isNative) {
         if (StringUtils.isNotBlank(sortColumnName)) {
-            String sql = removeOrderBy(queryStr);
+            String sql;
+            String orderByColumn;
+            if (isNative) {
+                if (!sortColumnName.matches("[A-Za-z0-9_.]+")) {
+                    throw new IllegalArgumentException(
+                            "Nome colonna di ordinamento non valido: " + sortColumnName);
+                }
+                sql = removeMainOrderBy(queryStr);
+                orderByColumn = sortColumnName.toUpperCase();
+            } else {
+                sql = removeOrderBy(queryStr);
+                orderByColumn = toCamelCase(sortColumnName);
+            }
             StringBuilder sqlSB = new StringBuilder(sql);
-            sqlSB.append(" ORDER BY ").append(toCamelCase(sortColumnName));
+            sqlSB.append(" ORDER BY ").append(orderByColumn);
             if (SortingRule.ASC == sortingRule) {
                 sqlSB.append(" ASC ");
             } else {
@@ -219,6 +241,29 @@ public abstract class QueryUtils {
             return sqlSB.toString();
         }
         return queryStr;
+    }
+
+    /**
+     * Rimuove la clausola ORDER BY principale (livello 0 di annidamento) di una query nativa,
+     * ignorando eventuali ORDER BY in subquery o funzioni analitiche (OVER (ORDER BY ...)).
+     */
+    private static String removeMainOrderBy(String selectQuery) {
+        String sql = normalizeQueryString(selectQuery);
+        String upperSql = sql.toUpperCase();
+        int depth = 0;
+        int len = upperSql.length();
+        for (int i = 0; i < len; i++) {
+            char c = upperSql.charAt(i);
+            if (c == '(') {
+                depth++;
+            } else if (c == ')') {
+                depth--;
+            } else if (depth == 0 && i + 10 <= len
+                    && " ORDER BY ".equals(upperSql.substring(i, i + 10))) {
+                return sql.substring(0, i);
+            }
+        }
+        return sql;
     }
 
     public static String toCamelCase(String value) {

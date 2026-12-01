@@ -247,7 +247,7 @@ public class LazyListHelper {
             String resultSetMappingName) {
 
         String sortedQueryString = QueryUtils.handleOrderBy(queryString, sortColumnName,
-                sortingRule);
+                sortingRule, isNative);
 
         Query sortedQuery = createQuery(sortedQueryString, params, isNative, resultSetMappingName);
 
