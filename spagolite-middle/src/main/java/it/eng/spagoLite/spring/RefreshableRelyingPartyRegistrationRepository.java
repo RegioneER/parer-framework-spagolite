@@ -131,6 +131,9 @@ public class RefreshableRelyingPartyRegistrationRepository implements
                                 .add(Saml2X509Credential.decryption(chiavePrivata, certificato)))
                         .signingX509Credentials(
                                 c -> c.add(Saml2X509Credential.signing(chiavePrivata, certificato)))
+                        // Destination attesa per le LogoutRequest inviate dall'IdP
+                        .singleLogoutServiceLocation(
+                                "{baseUrl}/saml/SingleLogout/alias/{registrationId}")
                         .singleLogoutServiceResponseLocation(
                                 "{baseUrl}/saml/SingleLogout/alias/{registrationId}")
                         .assertionConsumerServiceLocation(
